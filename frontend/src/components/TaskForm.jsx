@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { TaskStatus, TaskPriority, STATUS_LABELS, PRIORITY_LABELS } from '../types'
+import { TaskStatus, TaskPriority } from '../types'
+import { useLanguage } from '../context/LanguageContext'
 
 const emptyForm = {
   title: '',
@@ -9,7 +10,8 @@ const emptyForm = {
   dueDate: '',
 }
 
-export default function TaskForm({ initialValues, onSubmit, onCancel, submitLabel = 'Save' }) {
+export default function TaskForm({ initialValues, onSubmit, onCancel, submitLabel }) {
+  const { t } = useLanguage()
   const [form, setForm] = useState(() => ({
     ...emptyForm,
     ...initialValues,
@@ -26,9 +28,9 @@ export default function TaskForm({ initialValues, onSubmit, onCancel, submitLabe
 
   function validate() {
     const errs = {}
-    if (!form.title.trim()) errs.title = 'Title is required'
-    else if (form.title.trim().length > 150) errs.title = 'Title cannot exceed 150 characters'
-    if (form.description && form.description.length > 1000) errs.description = 'Description cannot exceed 1000 characters'
+    if (!form.title.trim()) errs.title = t('form.titleRequired')
+    else if (form.title.trim().length > 150) errs.title = t('form.titleTooLong')
+    if (form.description && form.description.length > 1000) errs.description = t('form.descriptionTooLong')
     return errs
   }
 
@@ -51,10 +53,15 @@ export default function TaskForm({ initialValues, onSubmit, onCancel, submitLabe
     }
   }
 
+  const statusOptions = [TaskStatus.TODO, TaskStatus.IN_PROGRESS, TaskStatus.DONE]
+  const priorityOptions = [TaskPriority.LOW, TaskPriority.MEDIUM, TaskPriority.HIGH]
+
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Title <span className="text-red-500">*</span></label>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          {t('form.title')} <span className="text-red-500">*</span>
+        </label>
         <input
           type="text"
           name="title"
@@ -66,7 +73,7 @@ export default function TaskForm({ initialValues, onSubmit, onCancel, submitLabe
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+        <label className="block text-sm font-medium text-gray-700 mb-1">{t('form.description')}</label>
         <textarea
           name="description"
           value={form.description ?? ''}
@@ -79,36 +86,40 @@ export default function TaskForm({ initialValues, onSubmit, onCancel, submitLabe
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Status <span className="text-red-500">*</span></label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            {t('form.status')} <span className="text-red-500">*</span>
+          </label>
           <select
             name="status"
             value={form.status}
             onChange={handleChange}
             className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
-            {Object.entries(STATUS_LABELS).map(([val, label]) => (
-              <option key={val} value={val}>{label}</option>
+            {statusOptions.map(val => (
+              <option key={val} value={val}>{t(`status.${val}`)}</option>
             ))}
           </select>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Priority <span className="text-red-500">*</span></label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            {t('form.priority')} <span className="text-red-500">*</span>
+          </label>
           <select
             name="priority"
             value={form.priority}
             onChange={handleChange}
             className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500"
           >
-            {Object.entries(PRIORITY_LABELS).map(([val, label]) => (
-              <option key={val} value={val}>{label}</option>
+            {priorityOptions.map(val => (
+              <option key={val} value={val}>{t(`priority.${val}`)}</option>
             ))}
           </select>
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">Due Date</label>
+        <label className="block text-sm font-medium text-gray-700 mb-1">{t('form.dueDate')}</label>
         <input
           type="date"
           name="dueDate"
@@ -124,7 +135,7 @@ export default function TaskForm({ initialValues, onSubmit, onCancel, submitLabe
           disabled={submitting}
           className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50"
         >
-          {submitting ? 'Saving…' : submitLabel}
+          {submitting ? t('form.saving') : (submitLabel ?? t('form.save'))}
         </button>
         {onCancel && (
           <button
@@ -132,7 +143,7 @@ export default function TaskForm({ initialValues, onSubmit, onCancel, submitLabe
             onClick={onCancel}
             className="px-4 py-2 border border-gray-300 text-sm rounded text-gray-600 hover:bg-gray-50"
           >
-            Cancel
+            {t('form.cancel')}
           </button>
         )}
       </div>

@@ -1,6 +1,5 @@
 # Backend
 backend/target/
-backend/.mvn/
 *.class
 *.jar
 *.war
@@ -24,3 +23,6 @@ Thumbs.db
 # Env
 .env
 .env.local
+
+# Claude Code
+.claude/

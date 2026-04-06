@@ -4,8 +4,10 @@ import { getDashboard, getTasks } from '../services/taskService'
 import DashboardCards from '../components/DashboardCards'
 import StatusBadge from '../components/StatusBadge'
 import PriorityBadge from '../components/PriorityBadge'
+import { useLanguage } from '../context/LanguageContext'
 
 export default function Dashboard() {
+  const { t } = useLanguage()
   const [stats, setStats] = useState(null)
   const [recent, setRecent] = useState([])
   const [error, setError] = useState(null)
@@ -19,26 +21,26 @@ export default function Dashboard() {
         setStats(s)
         setRecent(tasks.slice(0, 5))
       })
-      .catch(() => setError('Failed to load dashboard data.'))
+      .catch(() => setError(t('dashboard.loadError')))
   }, [])
 
   if (error) return <p className="text-red-500 text-sm">{error}</p>
-  if (!stats) return <p className="text-gray-400 text-sm">Loading…</p>
+  if (!stats) return <p className="text-gray-400 text-sm">{t('common.loading')}</p>
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-lg font-semibold text-gray-900 mb-4">Overview</h1>
+        <h1 className="text-lg font-semibold text-gray-900 mb-4">{t('dashboard.overview')}</h1>
         <DashboardCards stats={stats} />
       </div>
 
       <div>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">Recent tasks</h2>
-          <Link to="/tasks" className="text-xs text-blue-600 hover:underline">View all</Link>
+          <h2 className="text-sm font-semibold text-gray-700 uppercase tracking-wide">{t('dashboard.recentTasks')}</h2>
+          <Link to="/tasks" className="text-xs text-blue-600 hover:underline">{t('dashboard.viewAll')}</Link>
         </div>
         {recent.length === 0 ? (
-          <p className="text-gray-400 text-sm">No tasks yet.</p>
+          <p className="text-gray-400 text-sm">{t('dashboard.noTasks')}</p>
         ) : (
           <div className="border border-gray-200 rounded-lg overflow-hidden">
             <table className="w-full text-sm">
@@ -52,7 +54,7 @@ export default function Dashboard() {
                     </td>
                     <td className="px-4 py-2.5 w-28"><StatusBadge status={task.status} /></td>
                     <td className="px-4 py-2.5 w-24"><PriorityBadge priority={task.priority} /></td>
-                    <td className="px-4 py-2.5 w-28 text-gray-400 text-xs">{task.dueDate ?? '—'}</td>
+                    <td className="px-4 py-2.5 w-28 text-gray-400 text-xs">{task.dueDate ?? t('common.dashes')}</td>
                   </tr>
                 ))}
               </tbody>

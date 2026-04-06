@@ -1,4 +1,4 @@
-import { PRIORITY_LABELS } from '../types'
+import { useLanguage } from '../context/LanguageContext'
 
 const priorityStyles = {
   LOW: 'bg-gray-100 text-gray-500',
@@ -7,9 +7,10 @@ const priorityStyles = {
 }
 
 export default function PriorityBadge({ priority }) {
+  const { t } = useLanguage()
   return (
     <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${priorityStyles[priority] ?? 'bg-gray-100 text-gray-600'}`}>
-      {PRIORITY_LABELS[priority] ?? priority}
+      {t(`priority.${priority}`)}
     </span>
   )
 }
